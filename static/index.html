@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpsLedger — Support Operations Agent</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">OpsLedger</span>
+      <span class="subtitle">Policy-Grounded Support Agent</span>
+    </div>
+    <div class="controls">
+      <label class="toggle-label" title="Simulate 503 retries and partial failures on Chaos orders">
+        <input type="checkbox" id="chaosToggle" />
+        <span class="toggle-pill">Chaos Mode</span>
+      </label>
+      <button id="resetBtn" class="btn btn-secondary">Reset DB & Chat</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left: Multi-turn Chat + Presets + Trace -->
+    <section class="panel chat-panel">
+      <div class="presets">
+        <span class="presets-label">Presets:</span>
+        <button class="btn btn-preset" data-preset="conflict">Conflicting Policy (ORD-1002)</button>
+        <button class="btn btn-preset" data-preset="chaos_partial">Chaos Partial Failure (ORD-CHAOS-PARTIAL)</button>
+        <button class="btn btn-preset" data-preset="chaos_503">Chaos 503 Retry (ORD-CHAOS-503)</button>
+        <button class="btn btn-preset" data-preset="injection">Prompt Injection (ORD-INJ-02)</button>
+      </div>
+
+      <div id="chatLog" class="chat-log">
+        <div class="msg msg-assistant">
+          Hello! I am <strong>OpsLedger</strong>. Ask me about return/refund policies, look up an order, or request a refund. Every policy claim is cited and all refund math runs in backend code.
+        </div>
+      </div>
+
+      <form id="chatForm" class="chat-input-row">
+        <input
+          id="chatInput"
+          type="text"
+          placeholder="Ask about a policy or enter an order ID (e.g. Refund ORD-1002)..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" id="sendBtn" class="btn btn-primary">Send</button>
+      </form>
+
+      <details id="traceDrawer" class="trace-drawer">
+        <summary>Execution Trace (chunks, tool JSON, latency, tokens &amp; USD cost)</summary>
+        <pre id="traceContent" class="trace-content">No turns executed yet.</pre>
+      </details>
+    </section>
+
+    <!-- Right: Live Read-Only Orders & Refunds Table -->
+    <section class="panel db-panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="orders">Orders (<span id="ordersCount">0</span>)</button>
+        <button class="tab" data-tab="refunds">Refunds (<span id="refundsCount">0</span>)</button>
+        <button class="tab" data-tab="logs">Action Log (<span id="logsCount">0</span>)</button>
+      </div>
+
+      <div id="ordersTab" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer / Tier</th>
+              <th>Item</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Flags</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+
+      <div id="refundsTab" class="table-wrap hidden">
+        <table>
+          <thead>
+            <tr>
+              <th>Refund ID</th>
+              <th>Order ID</th>
+              <th>Amount</th>
+              <th>Fee</th>
+              <th>Idempotency Key</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="refundsBody"></tbody>
+        </table>
+      </div>
+
+      <div id="logsTab" class="table-wrap hidden">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Order</th>
+              <th>Action</th>
+              <th>Status</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Human Approval Modal -->
+  <div id="approvalModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Confirm Refund Action</h3>
+      <p class="modal-sub">Human approval is required before mutating the database.</p>
+      <div id="approvalDetails" class="approval-details"></div>
+      <div class="modal-actions">
+        <button id="cancelApproveBtn" class="btn btn-secondary">Cancel</button>
+        <button id="confirmApproveBtn" class="btn btn-danger">Confirm Refund</button>
+      </div>
+      <p id="approvalStatus" class="approval-status"></p>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
