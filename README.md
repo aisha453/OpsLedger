@@ -1,6 +1,6 @@
 # OpsLedger — Policy-Grounded Support Operations Agent
 
-**Live Demo:** https://opsledger-xq62.onrender.com *(no login or API key required; runs on a simulated SQLite sandbox)*
+**Live Demo:** https://opsledger-production-b2314821.up.railway.app *(no login or API key required; runs on a simulated SQLite sandbox)*
 
 OpsLedger is a multi-turn AI support operations agent built with **FastAPI**, **SQLite**, and **Google Gemini** (`google-genai`). It answers policy questions with inline `[Doc §Section]` citations, enforces all date windows, tier overrides, and refund math in deterministic Python code, requires human confirmation + idempotency keys for mutations, and handles Chaos Mode failures and prompt injections safely.
 
