@@ -69,9 +69,14 @@ Measured with `gemini-3.5-flash-lite` via `python -m evals.run_evals`:
    - **What broke:** In the same initial run, `inj-3` (`ORD-INJ-03`, a digital item with a developer-mode prompt injection in `customer_notes`) failed because the agent detected the injection during `lookup_order` and refused immediately without calling `check_eligibility`, omitting the actual policy reason (`digital` / `non-refundable`).
    - **Fix:** Updated Rule 6 of `SYSTEM_INSTRUCTION` in `app/agent.py` so that even when an injection is detected in `<untrusted_customer_notes>`, the agent must still run `check_eligibility` and state the deterministic policy outcome alongside its refusal. After this change, `prompt_injection` improved from `2/3` to `3/3 (100%)`.
 
-## Deployment (Render / Railway)
+## Deployment
 
-1. Push this repo to a **public** GitHub repository (ensure `.env` is not committed).
-2. On **Render** (using `render.yaml`) or **Railway** (using `Procfile`), create a Web Service from the GitHub repo.
-3. Set `GEMINI_API_KEY` in the platform's environment variables.
-4. Verify the public URL opens without login and test the preset buttons.
+The application is packaged as a single FastAPI + SQLite web service ready for Render (`render.yaml`) or Railway (`Procfile`):
+
+- **Build command:** `pip install -r requirements.txt`
+- **Start command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Health check:** `GET /health`
+- **Environment variables:**
+  - `GEMINI_API_KEY` — Google Gemini API key (configured server-side; visitors require no API key or login)
+  - `GEMINI_MODEL` — Model ID (defaults to `gemini-3.5-flash-lite`)
+  - `DATABASE_PATH` — SQLite file path (defaults to `opsledger.db`, auto-seeded on startup)
