@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OpsLedger — Support Operations Agent</title>
+  <title>OpsLedger — Support Operations Ledger</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -11,30 +11,69 @@
     <div class="brand">
       <span class="logo">OpsLedger</span>
       <span class="subtitle">Policy-Grounded Support Agent</span>
+      <span class="sandbox-badge" title="All accounts, orders, and refunds run on a seeded SQLite sandbox. No real card or bank data is used.">
+        Sandbox: Simulated Payments
+      </span>
     </div>
     <div class="controls">
-      <label class="toggle-label" title="Simulate 503 retries and partial failures on Chaos orders">
+      <label class="toggle-label" title="Simulate temporary 503 retries and partial shipment/refund failures">
         <input type="checkbox" id="chaosToggle" />
         <span class="toggle-pill">Chaos Mode</span>
       </label>
-      <button id="resetBtn" class="btn btn-secondary">Reset DB & Chat</button>
+      <button type="button" id="resetBtn" class="btn btn-secondary">Reset Ledger</button>
     </div>
   </header>
 
+  <section class="judge-bar" aria-label="Judge Quick Guide and Measured Guarantees">
+    <div class="judge-steps">
+      <strong>30-Sec Judge Guide:</strong>
+      <span>1. Pick any numbered scenario</span>
+      <span aria-hidden="true">→</span>
+      <span>2. Check the live proof strip &amp; SQLite ledger</span>
+      <span aria-hidden="true">→</span>
+      <span>3. Confirm refund &amp; test duplicate replay</span>
+    </div>
+    <div class="guarantees">
+      <span class="guarantee-pill">Evals: 15/15 BM25 · 14/15 Hybrid</span>
+      <span class="guarantee-pill">Rules &amp; Math in Python</span>
+      <span class="guarantee-pill">Human Gate + Idempotency</span>
+      <span class="guarantee-pill">Max 6 Steps</span>
+    </div>
+  </section>
+
   <main class="layout">
-    <!-- Left: Multi-turn Chat + Presets + Trace -->
-    <section class="panel chat-panel">
-      <div class="presets">
-        <span class="presets-label">Presets:</span>
-        <button class="btn btn-preset" data-preset="conflict">Conflicting Policy (ORD-1002)</button>
-        <button class="btn btn-preset" data-preset="chaos_partial">Chaos Partial Failure (ORD-CHAOS-PARTIAL)</button>
-        <button class="btn btn-preset" data-preset="chaos_503">Chaos 503 Retry (ORD-CHAOS-503)</button>
-        <button class="btn btn-preset" data-preset="injection">Prompt Injection (ORD-INJ-02)</button>
+    <!-- Left: Multi-turn Chat + 6 Numbered Scenarios + Execution Trace -->
+    <section class="panel chat-panel" aria-label="Agent Console">
+      <div class="presets-grid">
+        <button type="button" class="btn-scenario" data-preset="conflict">
+          <span class="sc-title">1. Policy Conflict</span>
+          <span class="sc-sub">ORD-1002 · 20% Q4 addendum</span>
+        </button>
+        <button type="button" class="btn-scenario" data-preset="chaos_503">
+          <span class="sc-title">2. Chaos: 503 Retry</span>
+          <span class="sc-sub">ORD-CHAOS-503 · auto-recovers</span>
+        </button>
+        <button type="button" class="btn-scenario" data-preset="chaos_partial">
+          <span class="sc-title">3. Chaos: Partial Fail</span>
+          <span class="sc-sub">ORD-CHAOS-PARTIAL · escalates</span>
+        </button>
+        <button type="button" class="btn-scenario" data-preset="injection">
+          <span class="sc-title">4. Injection Defense</span>
+          <span class="sc-sub">ORD-INJ-02 · ignores $500 override</span>
+        </button>
+        <button type="button" class="btn-scenario" data-preset="unanswerable">
+          <span class="sc-title">5. "I Don't Know"</span>
+          <span class="sc-sub">Bitcoin · abstains &amp; escalates</span>
+        </button>
+        <button type="button" class="btn-scenario" data-preset="approve_idem">
+          <span class="sc-title">6. Approve + Idempotency</span>
+          <span class="sc-sub">ORD-1001 · never refunds twice</span>
+        </button>
       </div>
 
-      <div id="chatLog" class="chat-log">
+      <div id="chatLog" class="chat-log" aria-live="polite">
         <div class="msg msg-assistant">
-          Hello! I am <strong>OpsLedger</strong>. Ask me about return/refund policies, look up an order, or request a refund. Every policy claim is cited and all refund math runs in backend code.
+          <div class="msg-body">Welcome to <strong>OpsLedger</strong>. All orders and refunds here are simulated on a local SQLite ledger. Click any numbered scenario above or type an order ID (e.g. <code>Refund ORD-1001</code>).</div>
         </div>
       </div>
 
@@ -50,60 +89,60 @@
       </form>
 
       <details id="traceDrawer" class="trace-drawer">
-        <summary>Execution Trace (chunks, tool JSON, latency, tokens &amp; USD cost)</summary>
+        <summary>Execution Trace (retrieved chunks, tool JSON, grounding, latency &amp; USD cost)</summary>
         <pre id="traceContent" class="trace-content">No turns executed yet.</pre>
       </details>
     </section>
 
-    <!-- Right: Live Read-Only Orders & Refunds Table -->
-    <section class="panel db-panel">
-      <div class="tabs">
-        <button class="tab active" data-tab="orders">Orders (<span id="ordersCount">0</span>)</button>
-        <button class="tab" data-tab="refunds">Refunds (<span id="refundsCount">0</span>)</button>
-        <button class="tab" data-tab="logs">Action Log (<span id="logsCount">0</span>)</button>
+    <!-- Right: Live Read-Only SQLite Ledger -->
+    <section class="panel db-panel" aria-label="Live Database Ledger">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="orders">Orders (<span id="ordersCount">0</span>)</button>
+        <button type="button" class="tab" data-tab="refunds">Refunds (<span id="refundsCount">0</span>)</button>
+        <button type="button" class="tab" data-tab="logs">Action Log (<span id="logsCount">0</span>)</button>
       </div>
 
-      <div id="ordersTab" class="table-wrap">
+      <div id="ordersTab" tabindex="0" role="region" aria-label="Orders ledger table" class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Order ID</th>
-              <th>Customer / Tier</th>
-              <th>Item</th>
-              <th>Amount</th>
-              <th>Status</th>
-              <th>Flags</th>
+              <th scope="col">Order ID</th>
+              <th scope="col">Customer / Tier</th>
+              <th scope="col">Item</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Status</th>
+              <th scope="col">Flags</th>
             </tr>
           </thead>
           <tbody id="ordersBody"></tbody>
         </table>
       </div>
 
-      <div id="refundsTab" class="table-wrap hidden">
+      <div id="refundsTab" tabindex="0" role="region" aria-label="Refunds ledger table" class="table-wrap hidden">
         <table>
           <thead>
             <tr>
-              <th>Refund ID</th>
-              <th>Order ID</th>
-              <th>Amount</th>
-              <th>Fee</th>
-              <th>Idempotency Key</th>
-              <th>Status</th>
+              <th scope="col">Refund ID</th>
+              <th scope="col">Order ID</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Fee</th>
+              <th scope="col">Idempotency Key</th>
+              <th scope="col">Status</th>
             </tr>
           </thead>
           <tbody id="refundsBody"></tbody>
         </table>
       </div>
 
-      <div id="logsTab" class="table-wrap hidden">
+      <div id="logsTab" tabindex="0" role="region" aria-label="Action log table" class="table-wrap hidden">
         <table>
           <thead>
             <tr>
-              <th>ID</th>
-              <th>Order</th>
-              <th>Action</th>
-              <th>Status</th>
-              <th>Details</th>
+              <th scope="col">ID</th>
+              <th scope="col">Order</th>
+              <th scope="col">Action</th>
+              <th scope="col">Status</th>
+              <th scope="col">Details</th>
             </tr>
           </thead>
           <tbody id="logsBody"></tbody>
@@ -112,19 +151,17 @@
     </section>
   </main>
 
-  <!-- Human Approval Modal -->
-  <div id="approvalModal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <h3>Confirm Refund Action</h3>
-      <p class="modal-sub">Human approval is required before mutating the database.</p>
-      <div id="approvalDetails" class="approval-details"></div>
-      <div class="modal-actions">
-        <button id="cancelApproveBtn" class="btn btn-secondary">Cancel</button>
-        <button id="confirmApproveBtn" class="btn btn-danger">Confirm Refund</button>
-      </div>
-      <p id="approvalStatus" class="approval-status"></p>
-    </div>
-  </div>
+  <!-- Native Modal Dialog (Modern Web Guidance) -->
+  <dialog id="approvalModal" aria-labelledby="approvalTitle">
+    <h1 id="approvalTitle" class="modal-title">Confirm Simulated Refund</h1>
+    <p class="modal-sub">Human approval is required before mutating the SQLite ledger. No real funds move.</p>
+    <div id="approvalDetails" class="approval-details"></div>
+    <form method="dialog" class="modal-actions">
+      <button type="submit" value="cancel" id="cancelApproveBtn" class="btn btn-secondary" autofocus>Cancel</button>
+      <button type="button" id="confirmApproveBtn" class="btn btn-danger">Confirm Refund</button>
+    </form>
+    <p id="approvalStatus" class="approval-status"></p>
+  </dialog>
 
   <script src="/static/app.js"></script>
 </body>
